@@ -1,0 +1,77 @@
+Class balance (survived):
+survived
+0    0.616
+1    0.384
+Name: proportion, dtype: float64
+
+Train shape: (712, 7), test shape: (179, 7)
+Train class balance:
+ survived
+0    0.617
+1    0.383
+Name: proportion, dtype: float64
+Test class balance:
+ survived
+0    0.615
+1    0.385
+Name: proportion, dtype: float64
+
+=== Logistic Regression ===
+Confusion matrix:
+ [[98 12]
+ [23 46]]
+
+=== Decision Tree ===
+Confusion matrix:
+ [[97 13]
+ [20 49]]
+
+=== Random Forest ===
+Confusion matrix:
+ [[98 12]
+ [21 48]]
+
+=== Classifier comparison table ===
+                     accuracy  precision  recall     f1    auc
+model                                                         
+Logistic Regression     0.804      0.793   0.667  0.724  0.844
+Decision Tree           0.816      0.790   0.710  0.748  0.790
+Random Forest           0.816      0.800   0.696  0.744  0.829
+
+=== Imbalance handling comparison (Random Forest) ===
+                         precision  recall     f1
+strategy                                         
+baseline (no handling)       0.800   0.696  0.744
+class_weight='balanced'      0.800   0.696  0.744
+SMOTE (train fold only)      0.746   0.725  0.735
+'baseline (no handling)' gave the best F1 score (0.744) on this split. Since the imbalance here is mild (~62/38), class_weight='balanced' and SMOTE both nudge recall on the minority 'survived' class up relative to the baseline, usually at a small precision cost -- the right choice in production would depend on whether missing a survivor (false negative) or wrongly flagging a non-survivor (false positive) is more costly for the use case.
+
+=== GridSearchCV results (Random Forest) ===
+Best params: {'max_depth': 8, 'max_features': 'sqrt', 'n_estimators': 100}
+Best CV F1 score: 0.745
+OOB score of best estimator: 0.817
+
+=== Fare regression metrics ===
+MAE: 20.81, RMSE: 30.47, R2: 0.400, Adjusted R2: 0.368
+The residual plot shows a funnel/fan shape: residual spread is small and tight for low predicted fares and grows much wider for high predicted fares. This is heteroscedasticity (non-constant variance) -- the linear model is far less reliable for expensive tickets than for cheap ones.
+
+=== FINAL CLASSIFIER METRICS (own metric group) ===
+                     accuracy  precision  recall     f1    auc
+model                                                         
+Logistic Regression     0.804      0.793   0.667  0.724  0.844
+Decision Tree           0.816      0.790   0.710  0.748  0.790
+Random Forest           0.816      0.800   0.696  0.744  0.829
+
+=== FINAL REGRESSION METRICS (separate metric group -- not on the same scale as classifier metrics) ===
+                                        MAE    RMSE   R2  Adjusted_R2
+model                                                                
+Linear Regression (predicting fare)  20.809  30.473  0.4        0.368
+
+=== Final recommendation ===
+On this test split, F1 scores for all three classifiers are within 0.024 of each other ({'Logistic Regression': 0.724, 'Decision Tree': 0.748, 'Random Forest': 0.744}), so F1 alone does not clearly pick a winner -- 'Decision Tree' edges it out, but 'Logistic Regression' has the best AUC (0.844), meaning it ranks positive cases better across all thresholds, not just the default 0.5 cutoff. We recommend deploying the Random Forest: it is within 0.004 F1 of the best score, has strong AUC (0.829), and unlike a single Decision Tree it averages many trees so it is less prone to overfitting to this particular 712-row training split. Its main cost versus Logistic Regression is reduced interpretability, which is an acceptable trade-off here since the task prioritizes predictive accuracy over explaining individual predictions. This also matches the model we tuned with GridSearchCV and saved as the deployable pipeline below.
+
+Saved full fitted pipeline to full_pipeline.joblib
+Reloaded pipeline predictions on raw sample: [0 0 0 0 1]
+Match original pipeline's predictions: True
+
+Part B complete.
