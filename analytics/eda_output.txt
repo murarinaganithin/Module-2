@@ -1,0 +1,107 @@
+=== df.info() ===
+<class 'pandas.DataFrame'>
+RangeIndex: 891 entries, 0 to 890
+Data columns (total 15 columns):
+ #   Column       Non-Null Count  Dtype   
+---  ------       --------------  -----   
+ 0   survived     891 non-null    int64   
+ 1   pclass       891 non-null    int64   
+ 2   sex          891 non-null    str     
+ 3   age          714 non-null    float64 
+ 4   sibsp        891 non-null    int64   
+ 5   parch        891 non-null    int64   
+ 6   fare         891 non-null    float64 
+ 7   embarked     889 non-null    str     
+ 8   class        891 non-null    category
+ 9   who          891 non-null    str     
+ 10  adult_male   891 non-null    bool    
+ 11  deck         203 non-null    category
+ 12  embark_town  889 non-null    str     
+ 13  alive        891 non-null    str     
+ 14  alone        891 non-null    bool    
+dtypes: bool(2), category(2), float64(2), int64(4), str(5)
+memory usage: 80.7 KB
+
+=== df.describe() ===
+         survived      pclass         age       sibsp       parch        fare
+count  891.000000  891.000000  714.000000  891.000000  891.000000  891.000000
+mean     0.383838    2.308642   29.699118    0.523008    0.381594   32.204208
+std      0.486592    0.836071   14.526497    1.102743    0.806057   49.693429
+min      0.000000    1.000000    0.420000    0.000000    0.000000    0.000000
+25%      0.000000    2.000000   20.125000    0.000000    0.000000    7.910400
+50%      0.000000    3.000000   28.000000    0.000000    0.000000   14.454200
+75%      1.000000    3.000000   38.000000    1.000000    0.000000   31.000000
+max      1.000000    3.000000   80.000000    8.000000    6.000000  512.329200
+
+=== df.shape ===
+(891, 15)
+
+=== Missing value % per column (only columns with missing data) ===
+deck           77.22
+age            19.87
+embarked        0.22
+embark_town     0.22
+dtype: float64
+
+Saved raw loaded data to titanic.csv (this is the offline fallback).
+
+Dropped 'deck' column (~77.22% missing -- too high to impute reliably).
+Dropped rows missing 'embarked'/'embark_town' (~0.22% missing -- under 5% threshold).
+Imputed 'age' with the median (28.0) -- 19.87% missing falls in the 5-30% impute band.
+
+Shape after cleaning: (889, 14)
+
+age IQR outliers: 65 (outside [2.50, 54.50])
+fare IQR outliers: 114 (outside [-26.76, 65.66])
+
+fare mean=32.10, median=14.45, mode=8.05
+fare is right-skewed: mean > median > mode, which happens because a small number of very expensive first-class tickets pull the mean up while most passengers paid low, similar fares (so the mode sits near the bottom).
+
+Survival rate by sex:
+ sex
+female    0.740
+male      0.189
+Name: survived, dtype: float64
+
+Survival rate by pclass:
+ pclass
+1    0.626
+2    0.473
+3    0.242
+Name: survived, dtype: float64
+
+Survival rate by sex and pclass:
+       sex  pclass  survival_rate
+0    male       1          0.369
+1    male       2          0.157
+2    male       3          0.135
+3  female       1          0.967
+4  female       2          0.921
+5  female       3          0.500
+
+Correlation matrix (6 numeric columns):
+           survived  pclass    age  sibsp  parch   fare
+survived     1.000  -0.336 -0.070 -0.034  0.083  0.255
+pclass      -0.336   1.000 -0.337  0.082  0.017 -0.548
+age         -0.070  -0.337  1.000 -0.233 -0.171  0.094
+sibsp       -0.034   0.082 -0.233  1.000  0.415  0.161
+parch        0.083   0.017 -0.171  0.415  1.000  0.218
+fare         0.255  -0.548  0.094  0.161  0.218  1.000
+
+Two strongest correlations (by absolute value):
+  pclass vs fare: r = -0.548
+  sibsp vs parch: r = 0.415
+
+=== Data story interpretations ===
+- Chart 1 (bar, class x sex): Women survived at a far higher rate than men in every class, and 1st-class women survived at nearly 100%. Class mattered too, but sex was the stronger factor -- even 3rd-class women out-survived 1st-class men.
+- Chart 2 (box, age by survival): Survivors skew slightly younger, and the 'women and children first' pattern shows up as a wider lower whisker on the survived side, but the medians are close, so age alone is a weak predictor.
+- Chart 3 (scatter, age vs fare): High-fare passengers (mostly 1st class) survived more often regardless of age, visible as more orange/survived points clustered at higher fare values -- fare is acting as a proxy for class and cabin location.
+- Chart 4 (bar, embarkation port): Passengers who boarded at Cherbourg ('C') survived at a noticeably higher rate than those from Southampton ('S') or Queenstown ('Q'), likely because Cherbourg boarding correlates with a wealthier, more 1st-class mix.
+
+=== Standardization sanity check (EDA-stage only, not used by modeling) ===
+age  -- before: mean=29.32, std=12.98
+age  -- after:  mean=0.00, std=1.00
+fare -- before: mean=32.10, std=49.70
+fare -- after:  mean=0.00, std=1.00
+
+Part A complete. Cleaned data saved to titanic_clean.csv, charts saved to charts/.
